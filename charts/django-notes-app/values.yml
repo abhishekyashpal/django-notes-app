@@ -1,0 +1,55 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/abhishekyashpal/django-notes-app
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: true
+  className: "nginx"
+  hosts:
+    - host: notes-app.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+django:
+  secretKey: "change-this-in-production"
+  debug: "False"
+  allowedHosts: ".example.com"
+  database:
+    engine: "django.db.backends.postgresql"
+    name: "notesdb"
+    user: "notesuser"
+    password: "notespwd"
+    host: "postgresql"
+    port: "5432"
+
+postgresql:
+  enabled: true
+  postgresqlDatabase: "notesdb"
+  postgresqlUsername: "notesuser"
+  postgresqlPassword: "notespwd"
+  persistence:
+    enabled: true
+    size: 5Gi
+
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: false
